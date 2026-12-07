@@ -46,7 +46,7 @@ export default function PublishScreen() {
           <View style={styles.successIcon}>
             <Ionicons name="checkmark" size={44} color={Colors.textInverse} />
           </View>
-          <Text style={Typo.display}>발행 완료!</Text>
+          <Text style={styles.successTitle} numberOfLines={1}>발행 완료!</Text>
           <Text style={styles.successDesc}>블로그에 글이 등록되었습니다</Text>
         </View>
         <BottomBar>
@@ -105,5 +105,7 @@ const styles = StyleSheet.create({
   blogName: { ...Typo.heading },
   success: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
   successIcon: { width: 88, height: 88, borderRadius: 44, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  // 음수 자간이 Android에서 글자 폭을 좁게 측정해 마지막 글자가 줄바꿈되는 문제 방지
+  successTitle: { ...Typo.display, letterSpacing: 0, textAlign: 'center' },
   successDesc: { ...Typo.body, fontSize: 16, color: Colors.textSecondary },
 });

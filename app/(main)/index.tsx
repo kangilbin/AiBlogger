@@ -89,8 +89,6 @@ export default function HomeScreen() {
           />
         )}
 
-        <Button label="새 글 작성하기" onPress={() => { if (usePostStore.getState().genStatus !== 'running') resetForm(); router.push('/(main)/create'); }} fullWidth />
-
         {history.length > 0 ? (
           <View style={styles.section}>
             <View style={styles.sectionHead}>
@@ -122,6 +120,9 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+      <View style={styles.footer}>
+        <Button label="새 글 작성하기" onPress={() => { if (usePostStore.getState().genStatus !== 'running') resetForm(); router.push('/(main)/create'); }} fullWidth />
+      </View>
       <BlogDropdown open={menuOpen} top={headerH} onClose={() => setMenuOpen(false)} />
     </SafeAreaView>
   );
@@ -138,6 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg,
   },
   content: { paddingHorizontal: SCREEN_PADDING, paddingTop: 12, paddingBottom: 40, gap: 16 },
+  footer: { paddingHorizontal: SCREEN_PADDING, paddingTop: 12, paddingBottom: 12, backgroundColor: Colors.bg },
   greeting: { gap: 8, marginBottom: 8 },
   greetingSub: { ...Typo.body, fontSize: 16, color: Colors.textSecondary },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: Colors.fill, borderRadius: Radius.md, padding: 16 },

@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -15,6 +16,8 @@ function TabIcon({ name, focused }: { name: IoniconName; focused: boolean }) {
 }
 
 export default function MainLayout() {
+  // 안드로이드 시스템 내비게이션(3버튼/제스처) 영역만큼 탭을 위로 올린다
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -25,8 +28,8 @@ export default function MainLayout() {
           backgroundColor: Colors.bg,
           borderTopColor: Colors.fill,
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 10,
+          height: 56 + Math.max(insets.bottom, 10),
+          paddingBottom: Math.max(insets.bottom, 10),
           paddingTop: 8,
           elevation: 0,
         },
