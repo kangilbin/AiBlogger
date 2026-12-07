@@ -1,4 +1,4 @@
-import { normalizeBody, parseBody, toHtml } from '@/utils/postFormat';
+import { inlineSegments, normalizeBody, parseBody, toHtml } from '@/utils/postFormat';
 
 describe('normalizeBody', () => {
   it('빠진 사진 마커를 말미에 추가한다', () => {
@@ -139,5 +139,23 @@ describe('가벼운 마크업', () => {
   });
   it('normalizeBody가 종류가 바뀌는 곳에 빈 줄을 넣는다', () => {
     expect(normalizeBody('문단\n- a\n- b\n> q\n---\n끝', 0)).toBe('문단\n\n- a\n- b\n\n> q\n\n---\n\n끝');
+  });
+});
+
+describe('강조 표기', () => {
+  it('굵게와 색 강조를 조각으로 나눈다', () => {
+    expect(inlineSegments('앞 **굵게** 중간 ==색 강조== 뒤')).toEqual([
+      { text: '앞 ', bold: false, mark: false },
+      { text: '굵게', bold: true, mark: false },
+      { text: ' 중간 ', bold: false, mark: false },
+      { text: '색 강조', bold: true, mark: true },
+      { text: ' 뒤', bold: false, mark: false },
+    ]);
+  });
+  it('HTML에 색 강조 스타일을 입힌다', () => {
+    const html = toHtml('팥홍시 ==꼭 먹어볼 만합니다== 그리고 **가격**', [], []);
+    expect(html).toContain('color:#5b3fc4');
+    expect(html).toContain('>꼭 먹어볼 만합니다</span>');
+    expect(html).toContain('<strong>가격</strong>');
   });
 });

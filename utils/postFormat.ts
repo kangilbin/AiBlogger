@@ -80,11 +80,14 @@ export function spaceBlocks(text: string): string {
   return out.join('\n').trim();
 }
 
-/** **굵게** 를 조각으로 나눈다 */
-export function inlineSegments(text: string): { text: string; bold: boolean }[] {
-  const out: { text: string; bold: boolean }[] = [];
-  text.split(/\*\*(.+?)\*\*/g).forEach((t, i) => {
-    if (t) out.push({ text: t, bold: i % 2 === 1 });
+/** **굵게**, ==색 강조== 를 조각으로 나눈다 */
+export function inlineSegments(text: string): { text: string; bold: boolean; mark: boolean }[] {
+  const out: { text: string; bold: boolean; mark: boolean }[] = [];
+  text.split(/(\*\*.+?\*\*|==.+?==)/g).forEach((t) => {
+    if (!t) return;
+    if (t.length > 4 && t.startsWith('**') && t.endsWith('**')) out.push({ text: t.slice(2, -2), bold: true, mark: false });
+    else if (t.length > 4 && t.startsWith('==') && t.endsWith('==')) out.push({ text: t.slice(2, -2), bold: true, mark: true });
+    else out.push({ text: t, bold: false, mark: false });
   });
   return out;
 }
@@ -174,8 +177,16 @@ const H3_STYLE = 'margin:48px 0 16px;padding-bottom:8px;border-bottom:1px solid 
 const QUOTE_STYLE = 'margin:28px 0;padding:16px 20px;background:#f4f1fb;border-left:4px solid #8b7ad6;border-radius:8px;line-height:1.8';
 const LIST_STYLE = 'margin:0 0 22px;padding-left:22px;line-height:1.8';
 const HR_STYLE = 'margin:40px 0;border:0;border-top:1px solid #e5e0f0';
-const inlineHtml = (t: string) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />');
-const PHOTO_MARGIN = '44px 0 14px';
+// 색 강조: 보라색 굵은 글씨 + 아래쪽 형광펜 느낌의 배경
+const MARK_STYLE = 'color:#5b3fc4;font-weight:700;background:linear-gradient(transparent 58%,#e6defa 58%)';
+const inlineHtml = (t: string) =>
+  esc(t)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/==(.+?)==/g, `<span style="${MARK_STYLE}">$1</span>`)
+    .replace(/\n/g, '<br />');
+// 사진 위(앞 글이 끝난 뒤)를 본문 3~4줄(약 100px) 띄워 사진 단위로 눈에 들어오게 하고,
+// 사진 아래는 붙여서 바로 그 사진의 설명 글이 이어지게 함
+const PHOTO_MARGIN = '100px 0 14px';
 
 const photoImg = (url: string, alt: string, style: string) =>
   `<img src="${esc(url)}" alt="${esc(alt)}" style="${style}" />`;

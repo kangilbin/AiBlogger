@@ -8,7 +8,15 @@ import type { PhotoEntry } from '@/types';
 const GAP = 6;
 
 const rich = (text: string) =>
-  inlineSegments(text).map((s, k) => (s.bold ? <Text key={k} style={{ fontWeight: '700' }}>{s.text}</Text> : s.text));
+  inlineSegments(text).map((s, k) =>
+    s.mark ? (
+      <Text key={k} style={{ fontWeight: '700', color: Colors.primary, backgroundColor: Colors.primaryLight }}>{s.text}</Text>
+    ) : s.bold ? (
+      <Text key={k} style={{ fontWeight: '700' }}>{s.text}</Text>
+    ) : (
+      s.text
+    )
+  );
 
 /** 묶음 사진: 퍼센트 폭 대신 실제 폭을 재서 픽셀로 배치 (홀수면 첫 장을 가로 전체로) */
 function Gallery({ uris }: { uris: string[] }) {
@@ -71,7 +79,7 @@ export function PostBody({ body, photos }: { body: string; photos: PhotoEntry[] 
 const styles = StyleSheet.create({
   heading: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, marginTop: 22, marginBottom: -2, letterSpacing: -0.2 },
   p: { fontSize: 16, lineHeight: 27, color: Colors.textPrimary },
-  photoGap: { marginTop: 14 },
+  photoGap: { marginTop: 40 }, // 앞 글과 사진 사이를 크게 띄움(블로그 게시물과 같은 방향). 사진 아래 글은 붙음
   quote: { padding: 16, borderRadius: Radius.sm, backgroundColor: Colors.fill, borderLeftWidth: 4, borderLeftColor: Colors.primary },
   li: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
   hr: { height: 1, backgroundColor: Colors.fillStrong, marginVertical: 12 },
