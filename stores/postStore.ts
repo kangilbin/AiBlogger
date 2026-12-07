@@ -63,6 +63,8 @@ interface PostState {
   loadFromHistory: (item: PostHistory) => boolean;
   startGeneration: () => void;
   dismissGeneration: () => void;
+  /** 방금 발행에 성공한 글의 주소(발행 완료 화면용). 새 글을 시작하거나 다른 글을 열면 지운다 */
+  publishedUrl: string | null;
   publish: () => Promise<{ ok: true; url: string } | Extract<Result, { ok: false }>>;
   resetForm: () => void;
 }
@@ -81,6 +83,7 @@ const formInitial = {
   body: '',
   labels: [] as string[],
   alts: [] as string[],
+  publishedUrl: null as string | null,
 };
 
 const fail = (e: unknown, fallback: string) => ({
@@ -172,7 +175,7 @@ export const usePostStore = create<PostState>((set, get) => ({
     if (get().genStatus === 'running') return;
     const s = get();
     const place = s.placeName.trim();
-    set({ genStatus: 'running', genError: null, genPlace: place });
+    set({ genStatus: 'running', genError: null, genPlace: place, publishedUrl: null });
     ensureNotificationPermission();
 
     // await하지 않음 — 호출한 화면과 무관하게 계속 진행. 앱을 나가도 끊기지 않게 포그라운드 서비스 안에서 실행
@@ -242,6 +245,7 @@ export const usePostStore = create<PostState>((set, get) => ({
         postUrl: res.url,
         createdAt: new Date().toISOString(),
       });
+      set({ publishedUrl: res.url });
       return { ok: true, url: res.url };
     } catch (e) {
       return fail(e, '발행에 실패했습니다.');

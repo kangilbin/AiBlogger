@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View, Text, StyleSheet, Alert,
 } from 'react-native';
@@ -18,16 +18,17 @@ import { useShallow } from 'zustand/react/shallow';
 
 export default function PublishScreen() {
   const router = useRouter();
-  const { publishProgress, publish, resetForm } = usePostStore(
-    useShallow((s) => ({ publishProgress: s.publishProgress, publish: s.publish, resetForm: s.resetForm }))
+  const { publishProgress, publish, resetForm, resultUrl } = usePostStore(
+    useShallow((s) => ({ publishProgress: s.publishProgress, publish: s.publish, resetForm: s.resetForm, resultUrl: s.publishedUrl }))
   );
   const blog = useAuthStore((s) => s.blog);
-  const [resultUrl, setResultUrl] = useState<string | null>(null);
+  // 발행 완료 여부는 화면이 아니라 저장소가 들고 있다. 이 화면은 숨은 탭이라 한 번 열리면 계속 살아 있어서,
+  // 화면 상태로 두면 다음 글을 발행할 때 이전 성공 화면이 그대로 떠 실제로는 발행되지 않는다
 
   const handlePublish = async () => {
     const res = await publish();
     if (res.ok) {
-      setResultUrl(res.url);
+      return; // 성공 화면은 저장소의 publishedUrl로 표시됨
     } else if (res.code === 'SESSION_EXPIRED') {
       Alert.alert('로그인 필요', res.error); // 루트 레이아웃이 로그인 화면으로 이동시킴 (작성 중인 글은 유지됨)
     } else if (res.code === 'BLOG_NOT_SELECTED') {
