@@ -216,6 +216,8 @@ export function PhotoList({
           onTouchCancel={onTouchCancel}
         >
           <Image source={{ uri: p.uri }} style={styles.thumb} />
+          {/* 일부 기기(Lenovo ZUI)는 이미지를 길게 누르면 그 이미지를 갤러리에 저장한다. 손가락 아래가 이미지 뷰가 되지 않도록 투명 뷰를 덮는다. 빈 투명 뷰는 최적화로 사라지므로 collapsable={false} 필수 */}
+          <View style={styles.shield} collapsable={false} />
           <View style={styles.badge}><Text style={styles.badgeText}>{i + 1}</Text></View>
           <Touchable onPress={() => onRemove(i)} style={styles.removeBtn} hitSlop={6} accessibilityLabel="사진 삭제">
             <Ionicons name="close" size={14} color={Colors.textInverse} />
@@ -309,6 +311,7 @@ const styles = StyleSheet.create({
   thumbBox: { width: THUMB, height: THUMB, borderRadius: Radius.sm, borderWidth: 3, borderColor: 'transparent' },
   thumbHover: { borderColor: Colors.primary },
   thumb: { width: '100%', height: '100%', borderRadius: 9 },
+  shield: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   badge: { position: 'absolute', top: 2, left: 2, width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: Colors.textInverse, fontSize: 11, fontWeight: '700' },
   removeBtn: { position: 'absolute', top: 2, right: 2, width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.toast, alignItems: 'center', justifyContent: 'center' },
