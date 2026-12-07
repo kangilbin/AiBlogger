@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
 import { Radius, Typo } from '@/constants/styles';
-import { ListRow } from '@/components/ui/ListRow';
+import { Touchable } from '@/components/ui/Touchable';
 import { BottomBar } from '@/components/ui/BottomBar';
 import type { BlogInfo } from '@/types';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
@@ -78,24 +78,31 @@ export default function BlogSelectScreen() {
             <Button label="새로고침" variant="secondary" onPress={() => load()} fullWidth />
           </View>
         ) : (
-          <View style={{ marginTop: 20 }}>
-            {blogs.map((b) => (
-              <ListRow
-                key={b.id}
-                title={b.name}
-                subtitle={b.url.replace(/^https?:\/\//, '')}
-                right={blog?.id === b.id ? <Ionicons name="checkmark-circle" size={24} color={Colors.primary} /> : undefined}
-                chevron={false}
-                onPress={() => pick(b)}
-              />
-            ))}
+          <View style={{ marginTop: 28 }}>
+            {blogs.map((b) => {
+              const selected = blog?.id === b.id;
+              return (
+                <Touchable key={b.id} style={[styles.item, selected && styles.itemOn]} onPress={() => pick(b)} pressScale={0.98}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.itemName, selected && styles.onInk]} numberOfLines={1}>{b.name}</Text>
+                    <Text style={[styles.itemUrl, selected && styles.onInkSub]} numberOfLines={1}>
+                      {b.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                    </Text>
+                  </View>
+                  {selected && <Text style={styles.itemTag}>사용 중</Text>}
+                  <View style={[styles.go, selected && styles.goOn]}>
+                    <Ionicons name="arrow-forward" size={18} color={selected ? Colors.textPrimary : Colors.textInverse} style={{ transform: [{ rotate: '-45deg' }] }} />
+                  </View>
+                </Touchable>
+              );
+            })}
             <Text style={styles.hint}>새 블로그를 만든 뒤 앱으로 돌아오면 목록에 자동으로 표시됩니다.</Text>
           </View>
         )}
       </ScrollView>
       <BottomBar>
         <Button
-          label={blogs.length === 0 && !loading && !error ? 'Blogger에서 블로그 만들기' : 'Blogger에서 새 블로그 만들기'}
+          label={blogs.length === 0 && !loading && !error ? '블로그 만들기' : '새 블로그 만들기'}
           variant={blogs.length === 0 && !loading && !error ? 'primary' : 'secondary'}
           onPress={() => Linking.openURL('https://www.blogger.com')}
           fullWidth
@@ -109,6 +116,20 @@ export default function BlogSelectScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
   body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  item: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    minHeight: 92, paddingVertical: 18, paddingLeft: 22, paddingRight: 18,
+    marginBottom: 12, borderRadius: Radius.md,
+    backgroundColor: Colors.bg, borderWidth: 1.5, borderColor: '#CFCBDD',
+  },
+  itemOn: { backgroundColor: Colors.textPrimary, borderColor: Colors.textPrimary },
+  itemName: { fontSize: 19, fontWeight: '700', letterSpacing: -0.4, color: Colors.textPrimary },
+  itemUrl: { ...Typo.caption, marginTop: 4, color: Colors.textTertiary },
+  onInk: { color: Colors.textInverse },
+  onInkSub: { color: '#B9B5CC' },
+  itemTag: { fontSize: 12, fontWeight: '600', color: '#B9B5CC' },
+  go: { width: 38, height: 38, borderRadius: 19, backgroundColor: Colors.textPrimary, alignItems: 'center', justifyContent: 'center' },
+  goOn: { backgroundColor: Colors.textInverse },
   box: { gap: 14, marginTop: 28 },
   steps: { gap: 8, backgroundColor: Colors.fill, borderRadius: Radius.md, padding: 16 },
   step: { ...Typo.body, lineHeight: 22 },
