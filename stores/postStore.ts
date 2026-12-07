@@ -5,12 +5,13 @@ import { persistPhotos, deleteDraftPhotos } from '@/services/draftPhotos';
 import { clearImageCache } from '@/services/imageUtils';
 import { errorMessage, AppError } from '@/services/errors';
 import { ensureNotificationPermission, notifyIfBackground } from '@/services/notificationService';
+import { runInBackground } from '@/services/backgroundTask';
 import { joinPhotoTo, removePhotoAt, moveGroup } from '@/utils/photoGroup';
 import { useSettingsStore } from './settingsStore';
 import { useAuthStore } from './authStore';
 import { useHistoryStore } from './historyStore';
 import { useThemeStore } from './themeStore';
-import { allThemeLabels, applyThemeLabel } from '@/utils/theme';
+import { allThemeLabels, applyThemeLabel, pickThemeLabel } from '@/utils/theme';
 import type { PhotoEntry, PlaceInfo, PostHistory } from '@/types';
 
 type Result = { ok: true } | { ok: false; error: string; code?: string };
@@ -174,23 +175,25 @@ export const usePostStore = create<PostState>((set, get) => ({
     set({ genStatus: 'running', genError: null, genPlace: place });
     ensureNotificationPermission();
 
-    // await하지 않음 — 호출한 화면과 무관하게 계속 진행
-    apiGenerate({
-      photos: s.photos,
-      placeName: place,
-      placeAddress: s.place?.address,
-      rating: s.rating,
-      summary: s.summary,
-      notes: s.notes,
-      extraPrompt: s.extraPrompt,
-      customTitle: s.customTitle,
-      preset: useSettingsStore.getState().selectedPreset(),
-    })
+    // await하지 않음 — 호출한 화면과 무관하게 계속 진행. 앱을 나가도 끊기지 않게 포그라운드 서비스 안에서 실행
+    runInBackground(`'${place}' 글을 작성하고 있습니다`, () =>
+      apiGenerate({
+        photos: s.photos,
+        placeName: place,
+        placeAddress: s.place?.address,
+        rating: s.rating,
+        summary: s.summary,
+        notes: s.notes,
+        extraPrompt: s.extraPrompt,
+        customTitle: s.customTitle,
+        preset: useSettingsStore.getState().selectedPreset(),
+      })
+    )
       .then((post) => {
-        // 사용자가 고른 테마 라벨은 다시 생성해도 유지
+        // 블로그 라벨은 사용자가 고른 태그만 사용(AI 키워드는 라벨로 올리지 않음). 다시 생성해도 유지
         const known = allThemeLabels(useThemeStore.getState().themes);
-        const picked = get().labels.find((l) => known.includes(l)) ?? null;
-        set({ title: get().customTitle.trim() || post.title, body: post.body, labels: applyThemeLabel(post.labels, picked, known), alts: post.alts ?? [], genStatus: 'done' });
+        const picked = pickThemeLabel(get().labels, known);
+        set({ title: get().customTitle.trim() || post.title, body: post.body, labels: applyThemeLabel([], picked, known), alts: post.alts ?? [], genStatus: 'done' });
         get().saveDraft();
         notifyIfBackground(place, true);
       })
@@ -206,19 +209,22 @@ export const usePostStore = create<PostState>((set, get) => ({
     const s = get();
     const blog = useAuthStore.getState().blog;
     if (!blog) return { ok: false, error: '발행할 블로그를 먼저 선택해 주세요.', code: 'BLOG_NOT_SELECTED' };
+    if (s.labels.length === 0) return { ok: false, error: '글에 붙일 태그를 선택해 주세요.', code: 'TAG_REQUIRED' };
 
     try {
-      const res = await publishToBlogger({
-        blogId: blog.id,
-        photos: s.photos,
-        placeName: s.placeName,
-        mapTarget: s.showMap ? { label: s.place?.name || s.placeName, lat: s.place?.lat, lng: s.place?.lng } : undefined,
-        title: s.title,
-        body: s.body,
-        labels: s.labels,
-        alts: s.alts,
-        onProgress: (m) => set({ publishProgress: m }),
-      });
+      const res = await runInBackground(`'${s.placeName}' 글을 발행하고 있습니다`, () =>
+        publishToBlogger({
+          blogId: blog.id,
+          photos: s.photos,
+          placeName: s.placeName,
+          mapTarget: s.showMap ? { label: s.place?.name || s.placeName, lat: s.place?.lat, lng: s.place?.lng } : undefined,
+          title: s.title,
+          body: s.body,
+          labels: s.labels,
+          alts: s.alts,
+          onProgress: (m) => set({ publishProgress: m }),
+        })
+      );
       // 발행되면 '작성됨' 임시 항목은 발행 항목으로 대체
       if (s.historyId) {
         useHistoryStore.getState().remove(s.historyId);

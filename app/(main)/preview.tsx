@@ -70,6 +70,10 @@ export default function PreviewScreen() {
   }, [genStatus, isFocused]);
 
   const handlePublish = () => {
+    if (labels.length === 0) {
+      Alert.alert('태그 필요', '화면 아래에서 글에 붙일 태그를 선택해 주세요.');
+      return;
+    }
     router.push('/(main)/publish');
   };
 
@@ -98,7 +102,7 @@ export default function PreviewScreen() {
           {isEditing ? (
             <View style={{ gap: 12 }}>
               <TextField style={styles.titleInput} value={title} onChangeText={(t) => setField({ title: t })} placeholder="제목" multiline />
-              <Text style={styles.editHint}>사진 위치는 [[사진N]] 줄입니다(줄을 옮기면 위치가 변경됩니다). ## 소제목, **굵게**, {'>'} 인용, - 목록, --- 구분선을 사용할 수 있습니다.</Text>
+              <Text style={styles.editHint}>사진 위치는 [[사진N]] 줄입니다(줄을 옮기면 위치가 변경됩니다). ## 소제목, **굵게**, ==색 강조==, {'>'} 인용, - 목록, --- 구분선을 사용할 수 있습니다.</Text>
               <TextField
                 style={styles.editableText}
                 value={body}
@@ -121,10 +125,9 @@ export default function PreviewScreen() {
                   </View>
                 </View>
               )}
-              {labels.length > 0 && <Text style={styles.labels}>{labels.map((l) => `#${l}`).join(' ')}</Text>}
             </View>
           )}
-          <ThemeSelector labels={labels} onChange={(l) => { setField({ labels: l }); saveDraft(); }} />
+          <ThemeSelector labels={labels} onChange={(l) => { setField({ labels: l }); saveDraft(); }} required />
         </ScrollView>
 
         <BottomBar row>

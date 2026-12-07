@@ -87,6 +87,10 @@ export default function CreateScreen() {
     if (photos.length === 0) { Alert.alert('사진 필요', '사진을 최소 1장 추가해 주세요.'); return false; }
     if (!placeName.trim()) { setPlaceError('장소명을 입력해 주세요.'); return false; }
     if (rating === 0) { Alert.alert('별점 필요', '별점을 선택해 주세요.'); return false; }
+    if (labels.length === 0) {
+      Alert.alert('태그 필요', '글에 붙일 태그를 선택해 주세요. 등록된 태그가 없으면 \'편집·추가\'에서 먼저 추가해 주세요.');
+      return false;
+    }
     return true;
   };
 
@@ -180,8 +184,8 @@ export default function CreateScreen() {
             />
           </Field>
 
-          <Field label="카테고리" tag="optional" collapsible filled={labels.length > 0} hint="선택한 카테고리가 블로그 글 분류(라벨)로 지정됩니다. 하위 카테고리는 '상위/하위' 형태입니다. 글 생성 후 미리보기에서도 변경할 수 있습니다.">
-            <ThemeSelector labels={labels} onChange={(l) => setField({ labels: l })} hideTitle />
+          <Field label="태그" tag="required" hint="선택한 태그가 블로그 글의 라벨로 지정되어, 블로그에서 태그별로 모아 볼 수 있습니다. 글 생성 후 미리보기에서도 변경할 수 있습니다.">
+            <ThemeSelector labels={labels} onChange={(l) => setField({ labels: l })} hideTitle required />
           </Field>
 
           <Field label="한줄평" tag="optional" collapsible filled={!!summary.trim()}>
