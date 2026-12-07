@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { GEMINI_API, GEMINI_MODEL } from '@/constants/api';
 import { AppError } from './errors';
 import { geminiKeyStorage } from './session';
@@ -48,12 +49,27 @@ const REQUEST_TIMEOUT_MS = 60_000;
 /** 혼잡(503/시간초과) 시 라운드 사이 대기(ms). 지수적으로 늘려 서버가 풀릴 시간을 준다 */
 const OVERLOAD_BACKOFF_MS = [2000, 4000, 8000, 12000];
 
+/** 앱이 앞으로 돌아올 때까지 기다린다(백그라운드에서는 Android가 네트워크를 끊음) */
+function waitForeground(): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve();
+  return new Promise((resolve) => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') {
+        sub.remove();
+        resolve();
+      }
+    });
+  });
+}
+
+const NETWORK_RETRY_DELAY_MS = 1500;
+
 type Attempt = { ok: true; text: string } | { ok: false; next: true; reason: string; detail?: string } | { ok: false; next: false; error: AppError };
 
 async function callModel(model: string, key: string, body: object): Promise<Attempt> {
   const url = `${GEMINI_API}/models/${model}:generateContent`;
   // 앱이 백그라운드로 가면 연결이 끊긴 채 응답이 영영 안 올 수 있어, 시간 제한을 두고 끊는다
-  const post = async (b: object) => {
+  const postOnce = async (b: object) => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
     try {
@@ -65,6 +81,19 @@ async function callModel(model: string, key: string, body: object): Promise<Atte
       });
     } finally {
       clearTimeout(timer);
+    }
+  };
+  // 글을 쓰는 동안 앱이 백그라운드에 있었다면 진행 중이던 연결이 끊겨 'Network request failed'가 난다.
+  // 앞으로 돌아온 뒤 한 번 더 시도하고, 그래도 실패하면 그때 네트워크 오류로 본다
+  const post = async (b: object) => {
+    try {
+      return await postOnce(b);
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') throw e;
+      console.warn(`[gemini] ${model} 요청 예외, 재시도:`, (e as Error)?.name, (e as Error)?.message);
+      await waitForeground();
+      await new Promise((res) => setTimeout(res, NETWORK_RETRY_DELAY_MS));
+      return postOnce(b);
     }
   };
 
@@ -83,6 +112,8 @@ async function callModel(model: string, key: string, body: object): Promise<Atte
   } catch (e) {
     // 응답이 너무 늦으면 혼잡으로 보고 다른 모델/다음 라운드로 재시도
     if ((e as Error)?.name === 'AbortError') return { ok: false, next: true, reason: 'overloaded' };
+    // 실제 예외를 남겨 둔다(안내 문구만으로는 원인을 알 수 없음). Metro/logcat의 ReactNativeJS에서 확인
+    console.warn(`[gemini] ${model} 요청 예외:`, (e as Error)?.name, (e as Error)?.message);
     return { ok: false, next: false, error: new AppError('NETWORK', '네트워크 연결을 확인해 주세요.') };
   }
 

@@ -47,6 +47,7 @@
       "expo-asset",
       "expo-font",
       "./plugins/withoutPushEntitlement",
+      "./plugins/withForegroundService",
       [
         "@react-native-google-signin/google-signin",
         {
