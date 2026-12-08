@@ -4,4 +4,4 @@ export const IS_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
 export const KAKAO_REST_KEY = process.env.EXPO_PUBLIC_KAKAO_REST_KEY ?? '';
 
 /** 개인정보처리방침 주소 — 출시 전에 실제 호스팅 주소로 교체할 것 (OAuth 검수·Play 등록 주소와 동일해야 함) */
-export const PRIVACY_POLICY_URL = 'https://PRIVACY_POLICY_URL_HERE/privacy.html';
+export const PRIVACY_POLICY_URL = 'https://930207.xyz/aiblog/privacy.html';
