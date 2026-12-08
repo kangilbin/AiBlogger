@@ -63,7 +63,7 @@ export default function LoginScreen() {
           )}
           <Text style={styles.legal}>
             Blogger 글 발행과 사진 저장(Google Drive) 권한을 요청합니다.{'\n'}앱이 생성한 파일 외에는 접근하지 않습니다.{'\n'}
-            선택한 사진은 블로그 게시를 위해 내 Drive에 링크 공개로 저장됩니다.
+            선택한 사진은 블로그 게시를 위해{'\n'}내 Drive에 링크 공개로 저장됩니다.
           </Text>
           <Pressable onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} accessibilityRole="link" hitSlop={8}>
             <Text style={styles.link}>개인정보처리방침</Text>
