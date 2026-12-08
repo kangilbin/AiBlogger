@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/stores/authStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { Colors } from '@/constants/colors';
+import { PRIVACY_POLICY_URL } from '@/constants/config';
 import { Typo, SCREEN_PADDING } from '@/constants/styles';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { ListRow, RowIcon } from '@/components/ui/ListRow';
@@ -21,7 +22,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { user, blog, hasGeminiKey, logout } = useAuthStore();
+  const { user, blog, hasGeminiKey, logout, disconnect } = useAuthStore();
   const deleteGeminiKey = useSettingsStore((s) => s.deleteGeminiKey);
 
   const handleKeyPress = () => {
@@ -41,6 +42,17 @@ export default function SettingsScreen() {
       { text: '취소', style: 'cancel' },
       { text: '로그아웃', style: 'destructive', onPress: () => logout() },
     ]);
+  };
+
+  const handleDisconnect = () => {
+    Alert.alert(
+      'Google 연결 해제',
+      '이 앱의 Google 계정 접근 권한을 해제하고 로그아웃합니다. 이미 발행한 글과 Drive에 올라간 사진은 삭제되지 않습니다.',
+      [
+        { text: '취소', style: 'cancel' },
+        { text: '연결 해제', style: 'destructive', onPress: () => disconnect() },
+      ]
+    );
   };
 
   return (
@@ -87,7 +99,9 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="계정">
+          <ListRow left={<RowIcon name="document-text-outline" />} title="개인정보처리방침" onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} />
           <ListRow left={<RowIcon name="log-out-outline" danger />} title="로그아웃" danger chevron={false} onPress={handleLogout} />
+          <ListRow left={<RowIcon name="unlink-outline" danger />} title="Google 연결 해제" danger chevron={false} onPress={handleDisconnect} />
         </Section>
       </ScrollView>
     </SafeAreaView>

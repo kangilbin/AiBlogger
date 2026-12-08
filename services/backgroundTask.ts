@@ -39,7 +39,7 @@ export async function runInBackground<T>(desc: string, work: () => Promise<T>): 
     };
     BackgroundService.start(task, {
       taskName: 'aibloger-task',
-      taskTitle: 'AI Bloger',
+      taskTitle: 'AI 블로그',
       taskDesc: desc,
       taskIcon: { name: 'ic_launcher', type: 'mipmap' },
       color: '#7C5CFA',

@@ -65,11 +65,7 @@ export default function CreateScreen() {
   );
 
   const handlePickImage = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('권한 필요', '사진 라이브러리 접근 권한이 필요합니다.');
-      return;
-    }
+    // 시스템 포토 피커를 쓰므로 저장소/미디어 권한이 필요 없다 (선택한 사진에만 접근)
     const remain = MAX_PHOTOS - photos.length;
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],

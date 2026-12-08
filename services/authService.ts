@@ -62,3 +62,11 @@ export async function signOutGoogle() {
     await GoogleSignin.signOut();
   } catch {}
 }
+
+/** Google 계정에서 이 앱의 접근 권한을 완전히 해제한다 (토큰 폐기) */
+export async function revokeGoogleAccess() {
+  try {
+    configure();
+    await GoogleSignin.revokeAccess();
+  } catch {}
+}

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Alert, Image, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Alert, Image, Pressable, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { signInWithGoogle } from '@/services/authService';
-import { IS_MOCK } from '@/constants/config';
+import { IS_MOCK, PRIVACY_POLICY_URL } from '@/constants/config';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
@@ -32,7 +32,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         <View style={styles.hero}>
-          <Text style={styles.brand}>AI Bloger</Text>
+          <Text style={styles.brand}>AI 블로그</Text>
           <Text style={Typo.display}>사진만 올리면{'\n'}블로그 글이 완성됩니다</Text>
           <Text style={styles.sub}>방문한 곳의 사진과 별점만 남기세요.{'\n'}글쓰기는 AI가 대신합니다.</Text>
         </View>
@@ -62,8 +62,12 @@ export default function LoginScreen() {
             <Button label="개발 모드 로그인" variant="secondary" onPress={handleMockLogin} fullWidth />
           )}
           <Text style={styles.legal}>
-            Blogger 글 발행과 사진 저장(Google Drive) 권한을 요청합니다.{'\n'}앱이 생성한 파일 외에는 접근하지 않습니다.
+            Blogger 글 발행과 사진 저장(Google Drive) 권한을 요청합니다.{'\n'}앱이 생성한 파일 외에는 접근하지 않습니다.{'\n'}
+            선택한 사진은 블로그 게시를 위해 내 Drive에 링크 공개로 저장됩니다.
           </Text>
+          <Pressable onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} accessibilityRole="link" hitSlop={8}>
+            <Text style={styles.link}>개인정보처리방침</Text>
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>
@@ -90,5 +94,6 @@ const styles = StyleSheet.create({
   },
   googleIcon: { width: 22, height: 22 },
   googleText: { fontSize: 17, fontWeight: '600', color: Colors.googleText },
+  link: { ...Typo.caption, color: Colors.textSecondary, textAlign: 'center', textDecorationLine: 'underline', paddingVertical: 4 },
   legal: { ...Typo.caption, color: Colors.textTertiary, textAlign: 'center', marginTop: 6 },
 });

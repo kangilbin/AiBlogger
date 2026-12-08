@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { session, geminiKeyStorage } from '@/services/session';
-import { refreshAccessToken, signOutGoogle } from '@/services/authService';
+import { refreshAccessToken, signOutGoogle, revokeGoogleAccess } from '@/services/authService';
 import { IS_MOCK } from '@/constants/config';
 import type { BlogInfo, User } from '@/types';
 
@@ -19,6 +19,8 @@ interface AuthState {
   selectBlog: (blog: BlogInfo) => Promise<void>;
   setHasGeminiKey: (v: boolean) => void;
   logout: () => Promise<void>;
+  /** 로그아웃 + Google 접근 권한 해제 */
+  disconnect: () => Promise<void>;
 }
 
 const persistProfile = (user: User | null, blog: BlogInfo | null) =>
@@ -80,6 +82,14 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     setHasGeminiKey: (v) => set({ hasGeminiKey: v }),
+
+    disconnect: async () => {
+      await revokeGoogleAccess();
+      await session.clear();
+      await signOutGoogle();
+      await persistProfile(null, null);
+      set({ user: null, blog: null, isLoggedIn: false });
+    },
 
     logout: async () => {
       await session.clear();
