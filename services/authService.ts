@@ -24,6 +24,25 @@ function missingScopes(granted: string[] | undefined): string[] {
   return REQUIRED_SCOPES.filter((s) => !g.includes(s));
 }
 
+/** 토큰이 실제로 가진 권한을 구글에 직접 조회한다 (SDK가 알려주는 목록보다 정확). 조회 실패 시 null */
+export async function fetchTokenScopes(accessToken: string): Promise<string[] | null> {
+  try {
+    const res = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+    );
+    if (!res.ok) return null;
+    const j = await res.json();
+    return typeof j?.scope === 'string' ? j.scope.split(' ') : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 이 토큰에 빠진 필수 권한. 조회가 안 되면 SDK가 알려준 목록(fallback)으로 판단 */
+async function missingForToken(accessToken: string, fallback: string[] | undefined): Promise<string[]> {
+  return missingScopes((await fetchTokenScopes(accessToken)) ?? fallback);
+}
+
 export interface GoogleLoginResult {
   user: User;
   accessToken: string;
@@ -34,18 +53,21 @@ export async function signInWithGoogle(): Promise<GoogleLoginResult | null> {
   configure();
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-    let res = await GoogleSignin.signIn();
+    const res = await GoogleSignin.signIn();
     if (!isSuccessResponse(res)) return null;
-    // 동의 화면에서 일부 권한을 해제하고 진행했을 수 있어 필수 권한을 확인하고, 빠졌으면 다시 요청한다
-    if (missingScopes(res.data.scopes).length > 0) {
-      const added = await GoogleSignin.addScopes({ scopes: missingScopes(res.data.scopes) });
-      if (added && isSuccessResponse(added)) res = added;
-      if (missingScopes(res.data.scopes).length > 0) {
+    let { accessToken } = await GoogleSignin.getTokens();
+    // 동의 화면에서 일부 권한을 해제하고 진행했을 수 있어 토큰의 실제 권한을 확인하고, 빠졌으면 다시 요청한다
+    let missing = await missingForToken(accessToken, res.data.scopes);
+    if (missing.length > 0) {
+      const added = await GoogleSignin.addScopes({ scopes: missing });
+      await GoogleSignin.clearCachedAccessToken(accessToken).catch(() => {});
+      ({ accessToken } = await GoogleSignin.getTokens());
+      missing = await missingForToken(accessToken, added && isSuccessResponse(added) ? added.data.scopes : undefined);
+      if (missing.length > 0) {
         await GoogleSignin.signOut().catch(() => {});
         throw new AppError('LOGIN_FAILED', 'Blogger 글 작성 권한과 사진 저장 권한을 모두 허용해야 앱을 사용할 수 있습니다. 다시 로그인해 주세요.');
       }
     }
-    const { accessToken } = await GoogleSignin.getTokens();
     const u = res.data.user;
     return { user: { name: u.name ?? '', email: u.email, photo: u.photo ?? '' }, accessToken };
   } catch (e) {
@@ -64,8 +86,8 @@ export async function refreshAccessToken(staleToken?: string): Promise<string | 
     if (staleToken) await GoogleSignin.clearCachedAccessToken(staleToken).catch(() => {});
     const silent = await GoogleSignin.signInSilently();
     if (silent.type !== 'success') return null;
-    if (missingScopes(silent.data.scopes).length > 0) return null;
     const { accessToken } = await GoogleSignin.getTokens();
+    if ((await missingForToken(accessToken, silent.data.scopes)).length > 0) return null;
     return accessToken;
   } catch {
     return null;
