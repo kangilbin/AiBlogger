@@ -1,4 +1,4 @@
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 /** Expo Go(Android)에서는 expo-notifications를 import만 해도 오류가 나므로 개발 빌드/배포 빌드에서만 로드 */
@@ -29,6 +29,13 @@ export async function ensureNotificationPermission() {
   if (asked || !Notifications) return;
   asked = true;
   try {
+    // Android 13+는 알림 채널이 먼저 있어야 권한 팝업이 뜬다
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: '글 작성 알림',
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    }
     const cur = await Notifications.getPermissionsAsync();
     if (!cur.granted && cur.canAskAgain) await Notifications.requestPermissionsAsync();
   } catch {}

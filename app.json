@@ -61,6 +61,15 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.907789268624-l37l7uho1sar63jbdacvd8f1t9n4olp1"
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
       ]
     ],
     "scheme": "aibloger",
@@ -70,7 +79,11 @@
     "extra": {
       "googleIosClientId": "907789268624-l37l7uho1sar63jbdacvd8f1t9n4olp1.apps.googleusercontent.com",
       "googleAndroidClientId": "907789268624-onl2j9qkldsr6bpv9p8s8hj9a5vuies7.apps.googleusercontent.com",
-      "googleWebClientId": "907789268624-k2db40mrislta5pl8i0bfu53mb3s6ikp.apps.googleusercontent.com"
+      "googleWebClientId": "907789268624-k2db40mrislta5pl8i0bfu53mb3s6ikp.apps.googleusercontent.com",
+      "router": {},
+      "eas": {
+        "projectId": "e88ed691-c989-446c-9534-923cb6cd839a"
+      }
     }
   }
 }
