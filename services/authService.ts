@@ -18,6 +18,8 @@ function configure() {
   configured = true;
 }
 
+const PERMISSION_REQUIRED_MESSAGE =
+  '구글 블로그 글 작성 권한과 사진 저장(드라이브) 권한을 모두 허용해야 앱을 사용할 수 있습니다. 다시 로그인해 주세요.';
 const REQUIRED_SCOPES = GOOGLE_SCOPES.filter((s) => s.startsWith('https://'));
 function missingScopes(granted: string[] | undefined): string[] {
   const g = granted ?? [];
@@ -59,13 +61,18 @@ export async function signInWithGoogle(): Promise<GoogleLoginResult | null> {
     // 동의 화면에서 일부 권한을 해제하고 진행했을 수 있어 토큰의 실제 권한을 확인하고, 빠졌으면 다시 요청한다
     let missing = await missingForToken(accessToken, res.data.scopes);
     if (missing.length > 0) {
-      const added = await GoogleSignin.addScopes({ scopes: missing });
+      let added: Awaited<ReturnType<typeof GoogleSignin.addScopes>> = null;
+      try {
+        added = await GoogleSignin.addScopes({ scopes: missing });
+      } catch {
+        // 두 번째 동의 화면을 취소/거부한 경우도 아래에서 권한 부족으로 처리한다
+      }
       await GoogleSignin.clearCachedAccessToken(accessToken).catch(() => {});
       ({ accessToken } = await GoogleSignin.getTokens());
       missing = await missingForToken(accessToken, added && isSuccessResponse(added) ? added.data.scopes : undefined);
       if (missing.length > 0) {
         await GoogleSignin.signOut().catch(() => {});
-        throw new AppError('LOGIN_FAILED', '구글 블로그 글 작성 권한과 사진 저장(드라이브) 권한을 모두 허용해야 앱을 사용할 수 있습니다. 다시 로그인해 주세요.');
+        throw new AppError('LOGIN_FAILED', PERMISSION_REQUIRED_MESSAGE);
       }
     }
     const u = res.data.user;
