@@ -18,6 +18,12 @@ function configure() {
   configured = true;
 }
 
+const REQUIRED_SCOPES = GOOGLE_SCOPES.filter((s) => s.startsWith('https://'));
+function missingScopes(granted: string[] | undefined): string[] {
+  const g = granted ?? [];
+  return REQUIRED_SCOPES.filter((s) => !g.includes(s));
+}
+
 export interface GoogleLoginResult {
   user: User;
   accessToken: string;
@@ -28,8 +34,17 @@ export async function signInWithGoogle(): Promise<GoogleLoginResult | null> {
   configure();
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-    const res = await GoogleSignin.signIn();
+    let res = await GoogleSignin.signIn();
     if (!isSuccessResponse(res)) return null;
+    // 동의 화면에서 일부 권한을 해제하고 진행했을 수 있어 필수 권한을 확인하고, 빠졌으면 다시 요청한다
+    if (missingScopes(res.data.scopes).length > 0) {
+      const added = await GoogleSignin.addScopes({ scopes: missingScopes(res.data.scopes) });
+      if (added && isSuccessResponse(added)) res = added;
+      if (missingScopes(res.data.scopes).length > 0) {
+        await GoogleSignin.signOut().catch(() => {});
+        throw new AppError('LOGIN_FAILED', 'Blogger 글 작성 권한과 사진 저장 권한을 모두 허용해야 앱을 사용할 수 있습니다. 다시 로그인해 주세요.');
+      }
+    }
     const { accessToken } = await GoogleSignin.getTokens();
     const u = res.data.user;
     return { user: { name: u.name ?? '', email: u.email, photo: u.photo ?? '' }, accessToken };
@@ -49,6 +64,7 @@ export async function refreshAccessToken(staleToken?: string): Promise<string | 
     if (staleToken) await GoogleSignin.clearCachedAccessToken(staleToken).catch(() => {});
     const silent = await GoogleSignin.signInSilently();
     if (silent.type !== 'success') return null;
+    if (missingScopes(silent.data.scopes).length > 0) return null;
     const { accessToken } = await GoogleSignin.getTokens();
     return accessToken;
   } catch {
