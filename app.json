@@ -35,7 +35,10 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
+      ],
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "web": {
       "bundler": "metro"
@@ -84,6 +87,9 @@
       "eas": {
         "projectId": "e88ed691-c989-446c-9534-923cb6cd839a"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e88ed691-c989-446c-9534-923cb6cd839a"
     }
   }
 }
