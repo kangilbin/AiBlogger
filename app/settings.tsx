@@ -81,7 +81,7 @@ export default function SettingsScreen() {
           />
           <ListRow
             left={<RowIcon name="logo-google" />}
-            title="Blogger"
+            title="구글 블로그"
             right={blog?.name ?? '미선택'}
             onPress={() => router.push('/(auth)/blog-select')}
           />

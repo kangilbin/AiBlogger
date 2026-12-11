@@ -65,7 +65,7 @@ export async function signInWithGoogle(): Promise<GoogleLoginResult | null> {
       missing = await missingForToken(accessToken, added && isSuccessResponse(added) ? added.data.scopes : undefined);
       if (missing.length > 0) {
         await GoogleSignin.signOut().catch(() => {});
-        throw new AppError('LOGIN_FAILED', 'Blogger 글 작성 권한과 사진 저장 권한을 모두 허용해야 앱을 사용할 수 있습니다. 다시 로그인해 주세요.');
+        throw new AppError('LOGIN_FAILED', '구글 블로그 글 작성 권한과 사진 저장(드라이브) 권한을 모두 허용해야 앱을 사용할 수 있습니다. 다시 로그인해 주세요.');
       }
     }
     const u = res.data.user;

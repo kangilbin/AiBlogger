@@ -66,12 +66,12 @@ export default function BlogSelectScreen() {
           </View>
         ) : blogs.length === 0 ? (
           <View style={styles.box}>
-            <Text style={Typo.heading}>Blogger 블로그가 없습니다</Text>
+            <Text style={Typo.heading}>만들어 둔 블로그가 없습니다</Text>
             <Text style={styles.desc}>
-              블로그는 Blogger에서만 만들 수 있습니다. 1분 정도 소요됩니다.
+              글을 올리려면 구글 블로그가 만들어져 있어야 합니다. 1분 정도 소요됩니다.
             </Text>
             <View style={styles.steps}>
-              <Text style={styles.step}>1. 아래 버튼으로 Blogger를 열고 같은 구글 계정으로 로그인</Text>
+              <Text style={styles.step}>1. 아래 버튼으로 구글 블로그를 열고 같은 구글 계정으로 로그인</Text>
               <Text style={styles.step}>2. "블로그 만들기"에서 제목과 주소(영문)를 정하고 완료</Text>
               <Text style={styles.step}>3. 이 앱으로 돌아오면 자동으로 불러옵니다</Text>
             </View>

@@ -47,7 +47,7 @@ export async function isInsufficientScope(res: Response): Promise<boolean> {
 async function rejectInsufficientScope(): Promise<never> {
   await signOutGoogle();
   session.expire();
-  throw new AppError('SESSION_EXPIRED', 'Blogger·Drive 권한이 허용되지 않았습니다. 다시 로그인하고 모든 권한을 허용해 주세요.');
+  throw new AppError('SESSION_EXPIRED', '구글 블로그·드라이브 권한이 허용되지 않았습니다. 다시 로그인하고 모든 권한을 허용해 주세요.');
 }
 
 /** Google API 호출용 fetch 래퍼 — Bearer 토큰 주입. 토큰이 만료됐거나 401이면 조용히 갱신해서 재시도하고, 그래도 안 되면 로그인 화면으로 */

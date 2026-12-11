@@ -105,7 +105,7 @@ export function BlogDropdown({ open, top, onClose }: { open: boolean; top: numbe
         )}
         <Touchable style={styles.add} onPress={() => { onClose(); Linking.openURL('https://www.blogger.com'); }}>
           <Ionicons name="add" size={18} color={Colors.primary} />
-          <Text style={styles.addText}>Blogger에서 새 블로그 만들기</Text>
+          <Text style={styles.addText}>구글 블로그에서 새 블로그 만들기</Text>
         </Touchable>
       </Animated.View>
     </View>
